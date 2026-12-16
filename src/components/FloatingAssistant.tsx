@@ -59,6 +59,13 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({ onNavigate
           history: messages.slice(-6).map((m) => ({ role: m.role, text: m.text })),
         }),
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        setErrorMsg(
+          'Live AI chat requires the Node.js server runtime. Please use WhatsApp or the Contact form to reach our team.',
+        );
+        return;
+      }
       const data = (await res.json()) as { reply?: string; error?: string };
       if (!res.ok || !data.reply) {
         setErrorMsg(

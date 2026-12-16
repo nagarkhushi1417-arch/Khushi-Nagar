@@ -61,7 +61,16 @@ async function runServerSpamCheck(honeypot = ''): Promise<void> {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ honeypot }),
-  });
+  }).catch(() => null);
+
+  if (!res) return;
+
+  const contentType = res.headers.get('content-type') || '';
+  if (res.status === 404 || res.status === 405 || !contentType.includes('application/json')) {
+    // Static hosting (e.g. Hostinger public_html without Node backend): rely on Firestore rules + cooldown.
+    return;
+  }
+
   if (!res.ok) {
     const data = (await res.json().catch(() => ({}))) as { error?: string };
     throw new Error(data.error || 'Submission blocked by rate limit.');

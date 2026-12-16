@@ -6,6 +6,7 @@ import path from 'node:path';
 import express, { NextFunction, Request, Response } from 'express';
 
 const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST || '0.0.0.0';
 const IS_PROD = process.env.NODE_ENV === 'production';
 
 interface FirebaseConfig {
@@ -15,6 +16,11 @@ interface FirebaseConfig {
 }
 
 const firebaseConfigPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
+if (!fs.existsSync(firebaseConfigPath)) {
+  throw new Error(
+    'Missing firebase-applet-config.json in project root. Upload firebase-applet-config.json before starting the server.',
+  );
+}
 const firebaseConfig: FirebaseConfig = JSON.parse(
   fs.readFileSync(firebaseConfigPath, 'utf-8'),
 ) as FirebaseConfig;
@@ -314,6 +320,11 @@ async function startServer() {
     }
   });
 
+  // Return clean JSON 404 for unmatched API endpoints instead of serving SPA HTML
+  app.all('/api/*', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
+
   // Error handler for malformed JSON bodies
   app.use((err: Error, _req: Request, res: Response, next: NextFunction) => {
     if (err) {
@@ -323,23 +334,35 @@ async function startServer() {
     next();
   });
 
-  if (!IS_PROD) {
-    const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
-    app.use(vite.middlewares);
-  } else {
-    const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
+  const distDir = path.resolve(process.cwd(), 'dist');
+  let useViteDev = !IS_PROD;
+
+  if (useViteDev) {
+    try {
+      const { createServer: createViteServer } = await import('vite');
+      const vite = await createViteServer({
+        server: { middlewareMode: true },
+        appType: 'spa',
+      });
+      app.use(vite.middlewares);
+    } catch {
+      // Fallback to built static files when devDependencies are not installed (e.g. Hostinger production)
+      useViteDev = false;
+    }
+  }
+
+  if (!useViteDev) {
+    if (!fs.existsSync(path.join(distDir, 'index.html'))) {
+      console.warn('Warning: dist/index.html not found. Run "npm run build" before starting in production.');
+    }
+    app.use(express.static(distDir, { maxAge: '1d' }));
     app.get('*', (_req: Request, res: Response) => {
       res.sendFile(path.join(distDir, 'index.html'));
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`LeadSparks server listening on http://0.0.0.0:${PORT}`);
+  app.listen(PORT, HOST, () => {
+    console.log(`LeadSparks server listening on http://${HOST}:${PORT}`);
   });
 }
 

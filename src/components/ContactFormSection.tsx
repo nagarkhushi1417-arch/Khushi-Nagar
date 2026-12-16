@@ -1,5 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, MessageCircle, Send } from 'lucide-react';
+import { CheckCircle2, Mail, MessageCircle, Send } from 'lucide-react';
+import {
+  AGENCY_EMAIL,
+  AGENCY_WHATSAPP_DISPLAY,
+  buildMailtoUrl,
+  buildWhatsAppUrl,
+} from '../config/contact';
 import { submitPublicEnquiry } from '../lib/firestoreService';
 import { BLUEPRINT_LIMITS, validateEnquiryForm } from '../lib/validation';
 import { ServiceItem } from '../types';
@@ -28,7 +34,14 @@ export const ContactFormSection: React.FC<ContactFormSectionProps> = ({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
-  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [submittedQuery, setSubmittedQuery] = useState<{
+    refId: string;
+    name: string;
+    email: string;
+    phone: string;
+    service: string;
+    message: string;
+  } | null>(null);
   const lastSubmitTimestamp = useRef<number>(0);
 
   useEffect(() => {
@@ -57,7 +70,14 @@ export const ContactFormSection: React.FC<ContactFormSectionProps> = ({
 
     // Silent spam trap for automated bots filling hidden honeypot field
     if (honeypot.trim().length > 0) {
-      setSubmittedRef('LS-VERIFIED');
+      setSubmittedQuery({
+        refId: 'LS-VERIFIED',
+        name,
+        email,
+        phone,
+        service,
+        message,
+      });
       return;
     }
 
@@ -92,7 +112,14 @@ export const ContactFormSection: React.FC<ContactFormSectionProps> = ({
         message,
       });
       lastSubmitTimestamp.current = Date.now();
-      setSubmittedRef(refId);
+      setSubmittedQuery({
+        refId,
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        service,
+        message: message.trim(),
+      });
       setName('');
       setEmail('');
       setPhone('');
@@ -107,7 +134,16 @@ export const ContactFormSection: React.FC<ContactFormSectionProps> = ({
     }
   };
 
-  if (submittedRef) {
+  if (submittedQuery) {
+    const querySummary = [
+      `New LeadSparks Query (Ref: ${submittedQuery.refId})`,
+      `Name: ${submittedQuery.name}`,
+      `Email: ${submittedQuery.email}`,
+      `Phone: ${submittedQuery.phone}`,
+      `Service: ${submittedQuery.service}`,
+      `Message: ${submittedQuery.message}`,
+    ].join('\n');
+
     return (
       <div className="bg-white border border-slate-200 rounded-xl p-8 space-y-5">
         <div className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-blue-50 text-blue-600">
@@ -118,32 +154,40 @@ export const ContactFormSection: React.FC<ContactFormSectionProps> = ({
             Enquiry Received
           </h3>
           <p className="text-sm text-slate-600 leading-relaxed max-w-md">
-            Thank you for contacting LeadSparks. Our strategy team has logged your request for{' '}
-            <span className="font-semibold text-slate-900">{service}</span> and will respond within one business day.
+            Thank you for contacting LeadSparks. Your request for{' '}
+            <span className="font-semibold text-slate-900">{submittedQuery.service}</span> has been saved. You can also forward your query directly to our WhatsApp ({AGENCY_WHATSAPP_DISPLAY}) or email ({AGENCY_EMAIL}) below.
           </p>
           <p className="font-mono text-xs text-slate-500 pt-1">
-            Reference ID: {submittedRef}
+            Reference ID: {submittedQuery.refId}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 pt-2">
+          <a
+            href={buildWhatsAppUrl(querySummary)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors"
+          >
+            <MessageCircle className="w-4 h-4" />
+            <span>Send Query on WhatsApp</span>
+          </a>
+          <a
+            href={buildMailtoUrl(
+              `LeadSparks Query: ${submittedQuery.service} (${submittedQuery.refId})`,
+              querySummary,
+            )}
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-[#0A1628] hover:bg-slate-800 rounded-lg transition-colors"
+          >
+            <Mail className="w-4 h-4" />
+            <span>Email Query</span>
+          </a>
           <button
             type="button"
-            onClick={() => setSubmittedRef(null)}
-            className="px-4 py-2 text-sm font-medium text-[#0A1628] border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"
+            onClick={() => setSubmittedQuery(null)}
+            className="px-4 py-2.5 text-sm font-medium text-[#0A1628] border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"
           >
             Send Another Enquiry
           </button>
-          <a
-            href={`https://wa.me/919876543210?text=${encodeURIComponent(
-              `Hi LeadSparks, I just submitted an enquiry (Ref: ${submittedRef}) regarding ${service}.`,
-            )}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0A1628] hover:bg-slate-800 rounded-lg transition-colors"
-          >
-            <MessageCircle className="w-4 h-4" />
-            <span>Continue on WhatsApp</span>
-          </a>
         </div>
       </div>
     );
@@ -232,7 +276,7 @@ export const ContactFormSection: React.FC<ContactFormSectionProps> = ({
             maxLength={BLUEPRINT_LIMITS.ENQUIRY.PHONE_MAX}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="+91 98765 43210"
+            placeholder={AGENCY_WHATSAPP_DISPLAY}
             className="w-full px-3.5 py-2.5 text-sm text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
           />
           {errors.phone && (
@@ -307,7 +351,7 @@ export const ContactFormSection: React.FC<ContactFormSectionProps> = ({
         </button>
 
         <a
-          href="https://wa.me/919876543210?text=Hello%20LeadSparks%2C%20I%20would%20like%20to%20book%20a%20strategy%20call."
+          href={buildWhatsAppUrl('Hello LeadSparks, I would like to book a strategy call.')}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 hover:text-blue-600 transition-colors"

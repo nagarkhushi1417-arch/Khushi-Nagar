@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, CheckCircle2, Mail, MessageCircle } from 'lucide-react';
+import { AGENCY_EMAIL, AGENCY_WHATSAPP_DISPLAY, buildWhatsAppUrl } from '../config/contact';
 import { subscribeNewsletter } from '../lib/firestoreService';
 import { BLUEPRINT_PATTERNS } from '../lib/validation';
 import { PageRoute } from '../types';
@@ -120,22 +121,24 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <ul className="space-y-2.5 text-sm text-slate-400">
               <li>
                 <a
-                  href="mailto:hello@leadsparks.digital"
+                  href={`mailto:${AGENCY_EMAIL}`}
                   className="inline-flex items-center gap-2 hover:text-white transition-colors"
                 >
                   <Mail className="w-4 h-4 text-blue-400 shrink-0" />
-                  <span>hello@leadsparks.digital</span>
+                  <span>{AGENCY_EMAIL}</span>
                 </a>
               </li>
               <li>
                 <a
-                  href="https://wa.me/919876543210?text=Hello%20LeadSparks%2C%20I%20would%20like%20to%20discuss%20growth%20marketing%20services."
+                  href={buildWhatsAppUrl(
+                    'Hello LeadSparks, I would like to discuss growth marketing services.',
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 hover:text-white transition-colors"
                 >
                   <MessageCircle className="w-4 h-4 text-blue-400 shrink-0" />
-                  <span>WhatsApp Strategy Desk (+91 98765 43210)</span>
+                  <span>WhatsApp Strategy Desk ({AGENCY_WHATSAPP_DISPLAY})</span>
                 </a>
               </li>
               <li className="pt-2 flex items-center gap-5 text-xs font-medium text-slate-400">

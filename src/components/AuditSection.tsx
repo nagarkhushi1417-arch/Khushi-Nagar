@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Globe2, Search } from 'lucide-react';
+import { CheckCircle2, Globe2, Mail, MessageCircle, Search } from 'lucide-react';
+import { buildMailtoUrl, buildWhatsAppUrl } from '../config/contact';
 import { submitSeoAuditRequest } from '../lib/firestoreService';
 import { BLUEPRINT_LIMITS, validateAuditForm } from '../lib/validation';
 
@@ -11,7 +12,13 @@ export const AuditSection: React.FC = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
-  const [refId, setRefId] = useState<string | null>(null);
+  const [auditDetails, setAuditDetails] = useState<{
+    id: string;
+    name: string;
+    email: string;
+    websiteUrl: string;
+    primaryGoal: string;
+  } | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,7 +37,13 @@ export const AuditSection: React.FC = () => {
         websiteUrl,
         primaryGoal,
       });
-      setRefId(id);
+      setAuditDetails({
+        id,
+        name: name.trim(),
+        email: email.trim(),
+        websiteUrl: websiteUrl.trim(),
+        primaryGoal: primaryGoal.trim(),
+      });
       setName('');
       setEmail('');
       setWebsiteUrl('');
@@ -69,23 +82,59 @@ export const AuditSection: React.FC = () => {
         </div>
 
         <div className="lg:col-span-7">
-          {refId ? (
+          {auditDetails ? (
             <div className="bg-[#11223D] border border-slate-700 rounded-xl p-8 space-y-4">
               <CheckCircle2 className="w-8 h-8 text-blue-400" />
               <h3 className="font-display text-2xl font-bold text-white">
                 Audit Request Queued
               </h3>
               <p className="text-sm text-slate-300 leading-relaxed">
-                Thank you. Our SEO engineering team has logged your website for a manual 5-point diagnostic review and will email your report within 48 hours.
+                Thank you. Our SEO engineering team has logged{' '}
+                <span className="font-semibold text-white">{auditDetails.websiteUrl}</span> for a manual 5-point diagnostic review.
               </p>
-              <p className="font-mono text-xs text-slate-400">Reference: {refId}</p>
-              <button
-                type="button"
-                onClick={() => setRefId(null)}
-                className="px-4 py-2 text-xs font-medium text-white border border-slate-600 rounded-lg hover:bg-slate-800"
-              >
-                Audit Another Website
-              </button>
+              <p className="font-mono text-xs text-slate-400">Reference: {auditDetails.id}</p>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <a
+                  href={buildWhatsAppUrl(
+                    [
+                      `Free SEO & Website Audit Request (${auditDetails.id})`,
+                      `Name: ${auditDetails.name}`,
+                      `Email: ${auditDetails.email}`,
+                      `Website: ${auditDetails.websiteUrl}`,
+                      `Goal: ${auditDetails.primaryGoal}`,
+                    ].join('\n'),
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Send on WhatsApp</span>
+                </a>
+                <a
+                  href={buildMailtoUrl(
+                    `Free SEO Audit Request: ${auditDetails.websiteUrl} (${auditDetails.id})`,
+                    [
+                      `Free SEO & Website Audit Request (${auditDetails.id})`,
+                      `Name: ${auditDetails.name}`,
+                      `Email: ${auditDetails.email}`,
+                      `Website: ${auditDetails.websiteUrl}`,
+                      `Goal: ${auditDetails.primaryGoal}`,
+                    ].join('\n'),
+                  )}
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg"
+                >
+                  <Mail className="w-4 h-4" />
+                  <span>Email Audit Request</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setAuditDetails(null)}
+                  className="px-4 py-2 text-xs font-medium text-white border border-slate-600 rounded-lg hover:bg-slate-800"
+                >
+                  Audit Another Website
+                </button>
+              </div>
             </div>
           ) : (
             <form

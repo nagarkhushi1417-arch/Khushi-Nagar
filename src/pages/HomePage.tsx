@@ -5,6 +5,7 @@ import { ContactFormSection } from '../components/ContactFormSection';
 import { FaqSection } from '../components/FaqSection';
 import { PricingSection } from '../components/PricingSection';
 import { VisualFrame } from '../components/VisualFrame';
+import { AGENCY_EMAIL, AGENCY_WHATSAPP_DISPLAY, buildWhatsAppUrl } from '../config/contact';
 import { STUDIO_IMAGES } from '../data/defaultCatalog';
 import { PageRoute, PortfolioProject, ServiceItem, TestimonialItem } from '../types';
 
@@ -470,8 +471,23 @@ export const HomePage: React.FC<HomePageProps> = ({
               Send your enquiry or book a 30-minute consultation call. Our strategists will respond with clear next steps within one business day.
             </p>
             <div className="pt-2 space-y-2 text-sm text-slate-600">
-              <p>Email: hello@leadsparks.digital</p>
-              <p>WhatsApp Strategy Desk: +91 98765 43210</p>
+              <p>
+                Email:{' '}
+                <a href={`mailto:${AGENCY_EMAIL}`} className="font-medium text-[#0A1628] hover:text-blue-600">
+                  {AGENCY_EMAIL}
+                </a>
+              </p>
+              <p>
+                WhatsApp Strategy Desk:{' '}
+                <a
+                  href={buildWhatsAppUrl('Hello LeadSparks, I have a query about your digital marketing services.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-[#0A1628] hover:text-blue-600"
+                >
+                  {AGENCY_WHATSAPP_DISPLAY}
+                </a>
+              </p>
             </div>
           </div>
 

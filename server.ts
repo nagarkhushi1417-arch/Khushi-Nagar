@@ -79,7 +79,7 @@ Pricing Packages (indicative monthly retainers):
 Special Offers & Next Steps:
 - Visitors can request a Free SEO & Website Audit from the website.
 - Visitors can book a 30-minute Strategy Consultation Call on the Contact / Book Call page.
-- Direct email: hello@leadsparks.digital | WhatsApp: +91 98765 43210.
+- Direct email: nagarkhushi1417@gmail.com | WhatsApp: +91 93159 92266.
 
 Response Guidelines:
 - Be concise, helpful, practical, and warm (2-4 short paragraphs or crisp bullet points).

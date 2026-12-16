@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Bot, MessageCircle, Send, X } from 'lucide-react';
+import { buildWhatsAppUrl } from '../config/contact';
 import { PageRoute } from '../types';
 
 interface FloatingAssistantProps {
@@ -227,7 +228,9 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({ onNavigate
       {/* Compact bottom-right floating action bar (44px height) */}
       <div className="flex items-center gap-2.5">
         <a
-          href="https://wa.me/919876543210?text=Hello%20LeadSparks%2C%20I%20would%20like%20to%20discuss%20digital%20marketing%20services."
+          href={buildWhatsAppUrl(
+            'Hello LeadSparks, I would like to discuss digital marketing services.',
+          )}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat with LeadSparks on WhatsApp"

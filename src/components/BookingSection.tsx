@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
-import { Calendar, CheckCircle2, Clock } from 'lucide-react';
+import { Calendar, CheckCircle2, Clock, Mail, MessageCircle } from 'lucide-react';
+import {
+  AGENCY_WHATSAPP_DISPLAY,
+  buildMailtoUrl,
+  buildWhatsAppUrl,
+} from '../config/contact';
 import { submitConsultationBooking } from '../lib/firestoreService';
 import { BLUEPRINT_LIMITS, validateBookingForm } from '../lib/validation';
 import { ServiceItem } from '../types';
@@ -37,7 +42,17 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
-  const [bookingRef, setBookingRef] = useState<string | null>(null);
+  const [bookingDetails, setBookingDetails] = useState<{
+    id: string;
+    name: string;
+    email: string;
+    phone: string;
+    company: string;
+    serviceFocus: string;
+    preferredDate: string;
+    preferredSlot: string;
+    notes: string;
+  } | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,7 +81,17 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         preferredSlot,
         notes,
       });
-      setBookingRef(id);
+      setBookingDetails({
+        id,
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        company: company.trim(),
+        serviceFocus,
+        preferredDate,
+        preferredSlot,
+        notes: notes.trim(),
+      });
       setName('');
       setEmail('');
       setPhone('');
@@ -83,7 +108,21 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     }
   };
 
-  if (bookingRef) {
+  if (bookingDetails) {
+    const bookingSummary = [
+      `New LeadSparks Consultation Booking (ID: ${bookingDetails.id})`,
+      `Name: ${bookingDetails.name}`,
+      bookingDetails.company ? `Company: ${bookingDetails.company}` : '',
+      `Email: ${bookingDetails.email}`,
+      `Phone: ${bookingDetails.phone}`,
+      `Focus: ${bookingDetails.serviceFocus}`,
+      `Preferred Date: ${bookingDetails.preferredDate}`,
+      `Slot: ${bookingDetails.preferredSlot}`,
+      bookingDetails.notes ? `Notes: ${bookingDetails.notes}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
     return (
       <div className="bg-white border border-slate-200 rounded-xl p-8 space-y-5">
         <div className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-blue-50 text-blue-600">
@@ -95,18 +134,39 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           </h3>
           <p className="text-sm text-slate-600 leading-relaxed">
             Your 30-minute strategy session on{' '}
-            <span className="font-semibold text-slate-900">{preferredDate}</span> ({preferredSlot}) for{' '}
-            <span className="font-semibold text-slate-900">{serviceFocus}</span> is confirmed in our queue. A calendar invite will be sent to your email shortly.
+            <span className="font-semibold text-slate-900">{bookingDetails.preferredDate}</span> ({bookingDetails.preferredSlot}) for{' '}
+            <span className="font-semibold text-slate-900">{bookingDetails.serviceFocus}</span> is confirmed in our queue.
           </p>
-          <p className="font-mono text-xs text-slate-500">Booking ID: {bookingRef}</p>
+          <p className="font-mono text-xs text-slate-500">Booking ID: {bookingDetails.id}</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setBookingRef(null)}
-          className="px-4 py-2 text-sm font-medium border border-slate-300 rounded-lg hover:bg-slate-50"
-        >
-          Schedule Another Consultation
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <a
+            href={buildWhatsAppUrl(bookingSummary)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors"
+          >
+            <MessageCircle className="w-4 h-4" />
+            <span>Confirm on WhatsApp</span>
+          </a>
+          <a
+            href={buildMailtoUrl(
+              `Consultation Request: ${bookingDetails.serviceFocus} (${bookingDetails.id})`,
+              bookingSummary,
+            )}
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-[#0A1628] hover:bg-slate-800 rounded-lg transition-colors"
+          >
+            <Mail className="w-4 h-4" />
+            <span>Send via Email</span>
+          </a>
+          <button
+            type="button"
+            onClick={() => setBookingDetails(null)}
+            className="px-4 py-2.5 text-sm font-medium border border-slate-300 rounded-lg hover:bg-slate-50"
+          >
+            Schedule Another Consultation
+          </button>
+        </div>
       </div>
     );
   }
@@ -178,7 +238,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
             maxLength={BLUEPRINT_LIMITS.CONSULTATION.PHONE_MAX}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="+91 98765 43210"
+            placeholder={AGENCY_WHATSAPP_DISPLAY}
             className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
           />
           {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone}</p>}

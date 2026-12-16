@@ -3,6 +3,12 @@ import { ArrowUpRight, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { AuditSection } from '../components/AuditSection';
 import { BookingSection } from '../components/BookingSection';
 import { ContactFormSection } from '../components/ContactFormSection';
+import {
+  AGENCY_EMAIL,
+  AGENCY_WHATSAPP_DISPLAY,
+  AGENCY_WHATSAPP_NUMBER,
+  buildWhatsAppUrl,
+} from '../config/contact';
 import { ServiceItem } from '../types';
 
 interface ContactPageProps {
@@ -81,24 +87,24 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                 </h2>
                 <div className="space-y-4 text-sm">
                   <a
-                    href="mailto:hello@leadsparks.digital"
+                    href={`mailto:${AGENCY_EMAIL}`}
                     className="flex items-start gap-3 text-slate-700 hover:text-blue-600 transition-colors"
                   >
                     <Mail className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
                     <div>
                       <p className="font-semibold text-[#0A1628]">Business Email</p>
-                      <p>hello@leadsparks.digital</p>
+                      <p>{AGENCY_EMAIL}</p>
                     </div>
                   </a>
 
                   <a
-                    href="tel:+919876543210"
+                    href={`tel:+${AGENCY_WHATSAPP_NUMBER}`}
                     className="flex items-start gap-3 text-slate-700 hover:text-blue-600 transition-colors"
                   >
                     <Phone className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
                     <div>
-                      <p className="font-semibold text-[#0A1628]">Phone Line</p>
-                      <p className="tabular-nums">+91 98765 43210</p>
+                      <p className="font-semibold text-[#0A1628]">Phone / WhatsApp Line</p>
+                      <p className="tabular-nums">{AGENCY_WHATSAPP_DISPLAY}</p>
                     </div>
                   </a>
 
@@ -113,7 +119,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({
 
                 <div className="pt-4 border-t border-slate-100">
                   <a
-                    href="https://wa.me/919876543210?text=Hello%20LeadSparks%2C%20I%20would%20like%20to%20discuss%20digital%20marketing%20services%20for%20my%20business."
+                    href={buildWhatsAppUrl(
+                      'Hello LeadSparks, I would like to discuss digital marketing services for my business.',
+                    )}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#0A1628] hover:bg-slate-800 text-white text-sm font-medium rounded-lg transition-colors"

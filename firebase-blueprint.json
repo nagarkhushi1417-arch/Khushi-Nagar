@@ -1,0 +1,199 @@
+{
+  "entities": {
+    "Service": {
+      "title": "Service",
+      "description": "A digital marketing service offered by LeadSparks.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9-]+$" },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 320 },
+        "description": { "type": "string", "minLength": 20, "maxLength": 2000 },
+        "deliverableMetric": { "type": "string", "minLength": 4, "maxLength": 100 },
+        "benefits": { "type": "array" },
+        "includedItems": { "type": "array" },
+        "targetBusinesses": { "type": "string", "maxLength": 320 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["active", "draft"] },
+        "displayOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title", "slug", "summary", "description", "deliverableMetric",
+        "benefits", "imageUrl", "status", "displayOrder", "createdAt", "updatedAt"
+      ]
+    },
+    "PortfolioProject": {
+      "title": "PortfolioProject",
+      "description": "A marketing campaign or website case study in the LeadSparks portfolio.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "clientName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "category": {
+          "type": "string",
+          "enum": ["SEO", "Social Media", "Content", "Web Development", "Paid Ads", "AI Marketing"]
+        },
+        "outcomeMetric": { "type": "string", "minLength": 4, "maxLength": 100 },
+        "description": { "type": "string", "minLength": 20, "maxLength": 1500 },
+        "challenge": { "type": "string", "maxLength": 1200 },
+        "strategy": { "type": "string", "maxLength": 1200 },
+        "execution": { "type": "string", "maxLength": 1200 },
+        "isDemo": { "type": "boolean" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title", "clientName", "category", "outcomeMetric",
+        "description", "imageUrl", "featured", "createdAt", "updatedAt"
+      ]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Verified client feedback and review.",
+      "type": "object",
+      "properties": {
+        "clientName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "role": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "businessName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "quote": { "type": "string", "minLength": 15, "maxLength": 800 },
+        "outcome": { "type": "string", "minLength": 4, "maxLength": 120 },
+        "rating": { "type": "integer" },
+        "approved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "clientName", "role", "businessName", "quote",
+        "outcome", "rating", "approved", "createdAt", "updatedAt"
+      ]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Customer lead enquiry submitted through the LeadSparks contact form.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160, "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 30, "pattern": "^[+0-9\\s()-]{7,30}$" },
+        "service": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["New", "Contacted", "Converted", "Closed"] },
+        "adminNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "phone", "service", "message", "status", "createdAt", "updatedAt"]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "Digital marketing resource or strategy article.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 5, "maxLength": 140 },
+        "slug": { "type": "string", "minLength": 3, "maxLength": 100, "pattern": "^[a-z0-9-]+$" },
+        "category": { "type": "string", "enum": ["SEO", "Paid Media", "AI Strategy", "Content", "Conversion"] },
+        "excerpt": { "type": "string", "minLength": 15, "maxLength": 360 },
+        "content": { "type": "string", "minLength": 50, "maxLength": 8000 },
+        "readTimeMinutes": { "type": "integer" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title", "slug", "category", "excerpt", "content",
+        "readTimeMinutes", "authorName", "published", "createdAt", "updatedAt"
+      ]
+    },
+    "ConsultationBooking": {
+      "title": "ConsultationBooking",
+      "description": "Scheduled strategy consultation request.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160, "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 30, "pattern": "^[+0-9\\s()-]{7,30}$" },
+        "company": { "type": "string", "maxLength": 120 },
+        "serviceFocus": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "preferredDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "preferredSlot": { "type": "string", "minLength": 3, "maxLength": 50 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["Scheduled", "Completed", "Rescheduled", "Cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name", "email", "phone", "company", "serviceFocus",
+        "preferredDate", "preferredSlot", "notes", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "SeoAuditRequest": {
+      "title": "SeoAuditRequest",
+      "description": "Free SEO and website audit enquiry.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160, "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" },
+        "websiteUrl": { "type": "string", "minLength": 8, "maxLength": 300, "pattern": "^https?://.+" },
+        "primaryGoal": { "type": "string", "minLength": 4, "maxLength": 200 },
+        "status": { "type": "string", "enum": ["Pending", "Reviewed", "Sent"] },
+        "adminNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "websiteUrl", "primaryGoal", "status", "createdAt", "updatedAt"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Newsletter subscription record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 5, "maxLength": 160, "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" },
+        "source": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "status": { "type": "string", "enum": ["Active", "Unsubscribed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "source", "status", "createdAt", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized LeadSparks administrator record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 5, "maxLength": 160, "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "name", "role", "createdAt"]
+    },
+    "SiteMeta": {
+      "title": "SiteMeta",
+      "description": "Initialization sentinel document for agency catalog seeding.",
+      "type": "object",
+      "properties": {
+        "initialized": { "type": "boolean" },
+        "initializedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["initialized", "initializedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/services/{serviceId}": { "schema": { "$ref": "#/entities/Service" }, "description": "LeadSparks digital marketing services." },
+    "/portfolio/{projectId}": { "schema": { "$ref": "#/entities/PortfolioProject" }, "description": "LeadSparks case studies and portfolio projects." },
+    "/testimonials/{testimonialId}": { "schema": { "$ref": "#/entities/Testimonial" }, "description": "Client reviews and testimonials." },
+    "/enquiries/{enquiryId}": { "schema": { "$ref": "#/entities/Enquiry" }, "description": "Customer contact enquiries (PII, admin-only read/update)." },
+    "/blog_posts/{postId}": { "schema": { "$ref": "#/entities/BlogPost" }, "description": "Digital marketing blog posts and resources." },
+    "/consultations/{bookingId}": { "schema": { "$ref": "#/entities/ConsultationBooking" }, "description": "Consultation bookings (PII, admin-only read/update)." },
+    "/audit_requests/{auditId}": { "schema": { "$ref": "#/entities/SeoAuditRequest" }, "description": "Free SEO and website audit requests (PII, admin-only read/update)." },
+    "/newsletter_subscribers/{subId}": { "schema": { "$ref": "#/entities/NewsletterSubscriber" }, "description": "Newsletter email subscribers (PII, admin-only read/update)." },
+    "/admins/{uid}": { "schema": { "$ref": "#/entities/AdminUser" }, "description": "Authorized admin accounts keyed by Firebase Auth UID." },
+    "/site_meta/{metaId}": { "schema": { "$ref": "#/entities/SiteMeta" }, "description": "Catalog initialization sentinel flags." }
+  }
+}
